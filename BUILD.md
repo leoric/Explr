@@ -48,6 +48,17 @@ mv target/Explr.app /Applications        # before installing the weekly schedule
 The app is not notarized: open it the first time with right-click, then Open. CI builds the bundle on
 every push and uploads `Explr-macos.zip` as an artifact.
 
+## Release
+
+Commit your work on `main`, then on a Mac:
+
+```sh
+scripts/release.sh 1.1.0
+```
+
+It sets the version in `Cargo.toml`, runs the tests, builds the app and a DMG, and asks before it commits, tags,
+pushes and creates the GitHub release. It needs `create-dmg` and `gh` (`brew install create-dmg gh`, then `gh auth login`). The release is for Apple Silicon only.
+
 ## Test
 
 ```sh
