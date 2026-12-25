@@ -1,0 +1,14 @@
+NOTICE
+------
+Explr began as a Rust rewrite of Explo (https://github.com/LumePart/Explo), MIT License,
+Copyright (c) 2023 Markus Kuuse, and has since diverged into an independent project. The
+ListenBrainz "On Repeat" and "Fresh Releases" selection logic is ported from Explo, and the
+original copyright notice is kept in LICENSE as the MIT License requires.
+
+At run time it drives these external programs (installed separately, not bundled):
+
+- yt-dlp (https://github.com/yt-dlp/yt-dlp), Unlicense
+- FFmpeg (https://ffmpeg.org), LGPL/GPL depending on the build
+
+Rust dependencies and their licenses are listed in Cargo.lock; all are permissively licensed
+(MIT / Apache-2.0 and similar).
