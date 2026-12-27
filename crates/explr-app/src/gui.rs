@@ -15,6 +15,7 @@ use explr_core::scheduler::{self, ScheduleStatus};
 use explr_core::state::{RunLock, RunRecord, State};
 use explr_core::tools::{self, ToolStatus};
 use explr_core::{config, cookies, logfile};
+use crate::updater::Updater;
 use std::collections::VecDeque;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -117,6 +118,8 @@ struct App {
     /// Checked at startup: macOS wants the app reopened after a change.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     full_disk_access: bool,
+    /// `None` when not running from an app bundle that contains Sparkle.
+    updater: Option<Updater>,
 }
 
 impl App {
@@ -161,6 +164,7 @@ impl App {
             history_count: History::load().len(),
             db_search: DbSearch::NotStarted,
             full_disk_access: has_full_disk_access(),
+            updater: Updater::start(),
         };
         if let Some(e) = load_error {
             app.push_log(
@@ -1198,6 +1202,19 @@ impl App {
                 "Show a notification when a scheduled run finishes",
             );
         });
+
+        if let Some(updater) = &self.updater {
+            card(ui, "Updates", |ui| {
+                ui.label(format!("Explr {}", env!("CARGO_PKG_VERSION")));
+                let mut automatic = updater.checks_automatically();
+                if ui.checkbox(&mut automatic, "Check for updates automatically").changed() {
+                    updater.set_checks_automatically(automatic);
+                }
+                if ui.button("Check for updates…").clicked() {
+                    updater.check_now();
+                }
+            });
+        }
     }
 
     fn schedule_tab(&mut self, ui: &mut egui::Ui) {

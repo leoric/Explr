@@ -2,25 +2,46 @@
 # Builds Explr.app (ad-hoc signed) from the current checkout. Run on a Mac.
 #   scripts/bundle-macos.sh                # native architecture
 #   UNIVERSAL=1 scripts/bundle-macos.sh    # Apple Silicon + Intel (needs both rustup targets)
+#   --build <number>  CFBundleVersion, which Sparkle compares (release.sh passes it);
+#                     otherwise the highest build in the local feed, or 1
+#   --install         move the app to /Applications
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="explr"))')
 APP="target/Explr.app"
+FEED_URL="https://leoric.github.io/Explr/appcast.xml"
+# The private half is in the Keychain (Sparkle's generate_keys); Aelita uses the same key
+SPARKLE_PUBLIC_KEY="+12s4Db5hekDDQmPWMPgZ1lh9yAWczN5xeehENZFP/w="
+APPCAST_DIR="${EXPLR_APPCAST_DIR:-../explr-releases}"
 
 INSTALL=false
-for arg in "$@"; do
-  case "$arg" in
+BUILD=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --install)
       INSTALL=true
+      shift
+      ;;
+    --build)
+      BUILD="${2:-}"
+      shift 2
       ;;
     *)
-      echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--install]" >&2
+      echo "Unknown option: $1" >&2
+      echo "Usage: $0 [--build <number>] [--install]" >&2
       exit 1
       ;;
   esac
 done
+if [[ -z "$BUILD" ]]; then
+  BUILD=$(grep -oE 'sparkle:version(>|=")[0-9]+' "$APPCAST_DIR/appcast.xml" 2>/dev/null \
+    | grep -oE '[0-9]+$' | sort -n | tail -1) || true
+  BUILD="${BUILD:-1}"
+fi
+[[ "$BUILD" =~ ^[0-9]+$ ]] || { echo "--build needs a number" >&2; exit 1; }
+
+scripts/fetch-sparkle.sh
 
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then
   rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -34,7 +55,8 @@ else
 fi
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
+ditto target/sparkle/Sparkle.framework "$APP/Contents/Frameworks/Sparkle.framework"
 cp "$BIN" "$APP/Contents/MacOS/explr"
 # app icon: assets/Explr.png (1024x1024) -> Explr.icns with the tools that ship with macOS
 if [[ -f assets/Explr.png ]]; then
@@ -59,16 +81,27 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>Explr</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-  <key>CFBundleVersion</key><string>${VERSION}</string>
+  <key>CFBundleVersion</key><string>${BUILD}</string>
+  <key>SUFeedURL</key><string>${FEED_URL}</string>
+  <key>SUPublicEDKey</key><string>${SPARKLE_PUBLIC_KEY}</string>
+  <key>SUEnableAutomaticChecks</key><true/>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
 </plist>
 PLIST
 
-codesign --force --deep --sign - "$APP"
+# Inside out, so Sparkle's helpers and the app are signed consistently
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+for item in "$SPARKLE"/Versions/B/XPCServices/*.xpc "$SPARKLE/Versions/B/Updater.app" \
+    "$SPARKLE/Versions/B/Autoupdate"; do
+  codesign --force --sign - --preserve-metadata=entitlements "$item"
+done
+codesign --force --sign - "$SPARKLE"
+codesign --force --sign - "$APP"
+codesign --verify --deep --strict "$APP"
 echo
-echo "Built $APP"
+echo "Built $APP $VERSION (build $BUILD)"
 
 if [[ "$INSTALL" == true ]]; then
   APP=/Applications/Explr.app

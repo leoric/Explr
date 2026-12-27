@@ -53,11 +53,18 @@ every push and uploads `Explr-macos.zip` as an artifact.
 Commit your work on `main`, then on a Mac:
 
 ```sh
-scripts/release.sh 1.1.0
+scripts/release.sh 1.1.0 --first-build=1   # the first release with updates
+scripts/release.sh 1.2.0                    # every later one
 ```
 
-It sets the version in `Cargo.toml`, runs the tests, builds the app and a DMG, and asks before it commits, tags,
-pushes and creates the GitHub release. It needs `create-dmg` and `gh` (`brew install create-dmg gh`, then `gh auth login`). The release is for Apple Silicon only.
+It sets the version in `Cargo.toml`, picks the build number, runs the tests, builds the app and a DMG, signs the
+Sparkle feed, and asks before it commits, tags, pushes, creates the GitHub release and publishes `appcast.xml` to
+the `gh-pages` branch (checked out in `../explr-releases/`; set `EXPLR_APPCAST_DIR` to change this). It needs
+`create-dmg` and `gh` (`brew install create-dmg gh`, then `gh auth login`), and the private half of
+`SPARKLE_PUBLIC_KEY` (in `scripts/bundle-macos.sh`) in your login Keychain. The release is for Apple Silicon only.
+
+The build number is the highest one in the feed plus the number of conventional commits since the last release
+tag (at least 1).
 
 ## Test
 

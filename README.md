@@ -34,6 +34,9 @@ Security* and click **Open Anyway**. Then:
 2. **Dashboard**: tick the playlists you want and press **Run all** (or *Run now* on a single one).
 3. **Schedule**: pick a weekday and time and press **Install weekly schedule**.
 
+The app updates itself with [Sparkle](https://sparkle-project.org): it checks for new releases, and
+*Settings > Updates* has a button to check now.
+
 Settings save automatically to `~/Library/Application Support/Explr/config.json` (readable only by you).
 `UNIVERSAL=1 scripts/bundle-macos.sh` builds for Apple Silicon and Intel together.
 

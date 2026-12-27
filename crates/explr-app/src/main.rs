@@ -1,6 +1,7 @@
 //! Explr: GUI by default; `--scheduled` / `--run` run headless (used by the weekly launchd job).
 
 mod gui;
+mod updater;
 
 use explr_core::events::{Ctx, Event, Level};
 use explr_core::{config::Config, logfile, pipeline, scheduler};
