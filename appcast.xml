@@ -1,0 +1,15 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Explr</title>
+        <item>
+            <title>1.0.1</title>
+            <pubDate>Sun, 27 Dec 2026 18:29:42 +0700</pubDate>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/leoric/Explr/releases/download/v1.0.1/Explr-1.0.1-AppleSilicon.dmg" length="6607882" type="application/octet-stream" sparkle:edSignature="dM/zi3t+jH1ieQ2PbFTFZgWDj9IaBd1coBGLKuRYtvCtcJVQwt8PELbHiQI8CViN+WojcVRNMjBOF/+D7VAhDQ=="/>
+        </item>
+    </channel>
+</rss>
