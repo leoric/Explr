@@ -1157,7 +1157,7 @@ dependencies = [
 
 [[package]]
 name = "explr"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "chrono",
  "eframe",
@@ -1170,7 +1170,7 @@ dependencies = [
 
 [[package]]
 name = "explr-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "chrono",
